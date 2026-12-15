@@ -4,255 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Милый персонаж</title>
-  <style>
-    body {
-      margin: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      background-color: #ffd1dc;
-      background-image: radial-gradient(#ffffff 15%, transparent 16%),
-                        radial-gradient(#ffffff 15%, transparent 16%);
-      background-size: 40px 40px;
-      background-position: 0 0, 20px 20px;
-      font-family: sans-serif;
-      animation: bgMove 20s linear infinite;
-    }
-
-    @keyframes bgMove {
-      0% { background-position: 0 0, 20px 20px; }
-      100% { background-position: 0 -400px, 20px -380px; }
-    }
-
-    .scene {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background-color: rgba(255, 240, 245, 0.9);
-      backdrop-filter: blur(5px);
-      padding: 20px;
-      border-radius: 20px;
-      width: 320px;
-      margin: 0 auto;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-    }
-
-    .bg-hearts {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .character-container {
-      position: relative;
-      width: 220px;
-      height: 220px;
-      z-index: 2;
-    }
-
-    .glow {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 200px;
-      height: 200px;
-      background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
-      z-index: 1;
-      pointer-events: none;
-    }
-
-    .speech-bubble {
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%) scale(0);
-      background: white;
-      border: 2px solid #2b2b2b;
-      border-radius: 15px;
-      padding: 5px 12px;
-      font-size: 14px;
-      font-weight: bold;
-      color: #2b2b2b;
-      white-space: nowrap;
-      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-      z-index: 10;
-    }
-    
-    .speech-bubble.show {
-      transform: translateX(-50%) scale(1);
-    }
-
-    .speech-bubble::after {
-      content: '';
-      position: absolute;
-      bottom: -8px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 8px 8px 0;
-      border-style: solid;
-      border-color: #2b2b2b transparent transparent transparent;
-    }
-    .speech-bubble::before {
-      content: '';
-      position: absolute;
-      bottom: -5px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 6px 6px 0;
-      border-style: solid;
-      border-color: white transparent transparent transparent;
-      z-index: 1;
-    }
-
-    .character {
-      width: 100%;
-      height: 100%;
-      transition: transform 0.3s ease;
-    }
-
-    .character.shy {
-      animation: wiggle 0.5s ease-in-out;
-    }
-
-    @keyframes wiggle {
-      0%, 100% { transform: rotate(0deg); }
-      25% { transform: rotate(-5deg); }
-      75% { transform: rotate(5deg); }
-    }
-
-    .cat-ears, .bow-tie, .collar {
-      opacity: 0;
-      transform: scale(0);
-      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    
-    .cat-ears.active, .bow-tie.active, .collar.active {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .cat-ears { transform-origin: 110px 50px; }
-    .bow-tie { transform-origin: 135px 55px; } 
-    .collar { transform-origin: 100px 145px; } 
-
-    .hearts {
-      position: absolute;
-      top: 20px;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 3;
-    }
-
-    .heart {
-      position: absolute;
-      color: #ff4d6d;
-      font-size: 28px;
-      animation: floatUp 1.5s ease-out forwards;
-    }
-
-    .bg-heart {
-      position: absolute;
-      color: #ffb6c1;
-      opacity: 0.6;
-      animation: bgFloat 4s linear forwards;
-    }
-
-    @keyframes floatUp {
-      0% { transform: translateY(0) scale(0.5); opacity: 1; }
-      100% { transform: translateY(-120px) scale(1.5); opacity: 0; }
-    }
-
-    @keyframes bgFloat {
-      0% { transform: translateY(0) scale(0.5); opacity: 0; }
-      20% { opacity: 0.6; }
-      100% { transform: translateY(-250px) scale(1.5); opacity: 0; }
-    }
-
-    .controls {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 15px;
-      width: 100%;
-      position: relative;
-      z-index: 4;
-    }
-
-    button {
-      padding: 12px;
-      border: 2px solid #2b2b2b;
-      border-radius: 15px;
-      background-color: #ffb6c1;
-      color: #2b2b2b;
-      font-weight: bold;
-      font-size: 14px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    button:active {
-      background-color: #ff8fab;
-      transform: scale(0.95);
-    }
-
-    label {
-      font-size: 15px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      color: #2b2b2b;
-      font-weight: bold;
-    }
-
-    input[type=range] {
-      width: 90%;
-      accent-color: #ff4d6d;
-    }
-
-    .pupil {
-      transition: transform 0.3s ease;
-    }
-
-    .anime-embarrassed {
-      display: none;
-    }
-    .anime-embarrassed.active {
-      display: block;
-    }
-
-    /* Анимация для поглаживания */
-    .petting-hands {
-      display: none;
-    }
-    .petting-hands.active {
-      display: block;
-      animation: petting 0.5s ease-in-out infinite alternate;
-    }
-    @keyframes petting {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(-5px); }
-    }
-
-    @keyframes dropFloat {
-      0%, 100% { transform: translateY(0); opacity: 0.8; }
-      50% { transform: translateY(3px); opacity: 1; }
-    }
-  </style>
+  <!-- Подключаем мягкий округлый шрифт Rubik -->
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<!-- АТМОСФЕРА: ЛЕПЕСТКИ САКУРЫ -->
+<div class="sakura-container" id="sakuraContainer"></div>
+
+<!-- ПОДПИСЬ ВЕРСИИ -->
+<div class="version-badge">v1.0</div>
+
+<!-- ЗАСТАВКА -->
+<div class="splash-screen" id="splashScreen">
+  <h1>Привет! Сейчас всё будет... ✨</h1>
+</div>
 
 <div class="scene">
   <div class="bg-hearts" id="bgHearts"></div>
@@ -401,25 +168,40 @@
         <circle cx="138" cy="158" r="1.5" fill="#a87135"/>
         <circle cx="152" cy="158" r="1.5" fill="#a87135"/>
       </g>
-
-      <!-- РУЧКИ ДЛЯ ПОГЛАЖИВАНИЯ (вернули!) -->
-      <g id="pettingHands" class="petting-hands">
-        <path d="M 70 30 Q 60 20 70 10 Q 80 0 90 15 Q 95 10 105 15 Q 115 5 125 15 Q 135 10 140 20 Q 145 30 130 40 L 80 40 Z" fill="#ffe0bd" stroke="#2b2b2b" stroke-width="2"/>
-        <path d="M 130 30 Q 140 20 130 10 Q 120 0 110 15 Q 105 10 95 15 Q 85 5 75 15 Q 65 10 60 20 Q 55 30 70 40 L 120 40 Z" fill="#ffe0bd" stroke="#2b2b2b" stroke-width="2"/>
-      </g>
     </svg>
   </div>
 
   <div class="hearts" id="hearts"></div>
 
   <div class="controls">
-    <button onclick="kissCheek()">Поцелуй в щёку 😚</button>
-    <button onclick="kissLips()">Поцелуй в губы 💋</button>
-    <button onclick="petHead()">Погладить по голове 🫳</button>
-    <button onclick="feed()">Покормить 🍪</button>
-    <button onclick="toggleEars()" id="earsBtn">Надеть ушки 🐱</button>
-    <button onclick="toggleBow()" id="bowBtn">Надеть бантик 🎀</button>
-    <button onclick="toggleCollar()" id="collarBtn">Надеть ошейник 🔗</button>
+    <button onclick="kissCheek()">
+      <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#fff" stroke="#ffb6c1" stroke-width="1.5"/></svg>
+      Поцелуй в щёку
+    </button>
+    <button onclick="kissLips()">
+      <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#fff" stroke="#ffb6c1" stroke-width="1.5"/></svg>
+      Поцелуй в губы
+    </button>
+    <button onclick="hug()">
+      <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#fff" stroke="#ffb6c1" stroke-width="1.5"/></svg>
+      Обнять
+    </button>
+    <button onclick="feed()">
+      <svg class="btn-icon" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#fff" stroke="#ffb6c1" stroke-width="1.5"/></svg>
+      Покормить
+    </button>
+    <button onclick="toggleEars()" id="earsBtn">
+      <svg class="btn-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#fff" stroke="#ffb6c1" stroke-width="1.5"/></svg>
+      Надеть ушки
+    </button>
+    <button onclick="toggleBow()" id="bowBtn">
+      <svg class="btn-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#fff" stroke="#ffb6c1" stroke-width="1.5"/></svg>
+      Надеть бантик
+    </button>
+    <button onclick="toggleCollar()" id="collarBtn">
+      <svg class="btn-icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#fff" stroke="#ffb6c1" stroke-width="1.5"/></svg>
+      Надеть ошейник
+    </button>
     
     <label>
       Уровень смущения:
@@ -428,293 +210,6 @@
   </div>
 </div>
 
-<script>
-  const blushSlider = document.getElementById('blushSlider');
-  const blushElements = document.querySelectorAll('.blush');
-  const skinBlush = document.getElementById('skinBlush');
-  const skinBlushNeck = document.getElementById('skinBlushNeck');
-  const pupils = document.querySelectorAll('.pupil');
-  const animeLines = document.getElementById('animeLines');
-  const sweatDrop = document.getElementById('sweatDrop');
-  
-  const eyesOpen = document.getElementById('eyesOpen');
-  const eyesClosed = document.getElementById('eyesClosed');
-  const eyesSpiral = document.getElementById('eyesSpiral');
-  const eyesHeart = document.getElementById('eyesHeart');
-  
-  const mouth = document.getElementById('mouthPath');
-  const heartsContainer = document.getElementById('hearts');
-  const bgHeartsContainer = document.getElementById('bgHearts');
-  const character = document.querySelector('.character');
-  const speechBubble = document.getElementById('speechBubble');
-  const catEars = document.getElementById('catEars');
-  const catWhiskers = document.querySelector('.cat-whiskers');
-  const pettingHands = document.getElementById('pettingHands');
-  const food = document.getElementById('food');
-
-  const earsBtn = document.getElementById('earsBtn');
-  const bowBtn = document.getElementById('bowBtn');
-  const collarBtn = document.getElementById('collarBtn');
-
-  let bgInterval = null;
-  let kissTimer = null;
-  let bubbleTimer = null;
-  let blushInterval = null;
-  let isKissing = false; 
-  let kissType = null;
-
-  const cheekPhrases = ['Любимая!', 'Кошечка~', 'Моя хорошая...', 'Щекотно~', 'Ах, любимая!', 'Мур~ 🐾'];
-  const lipsPhrases = ['Люблю тебя, кошечка!', 'Моя любимая...', 'Неожиданно, но приятно!', 'М-м-м, любимая!', 'Ты самая лучшая!', 'Смущаешь меня, моя хорошая~'];
-  const petPhrases = ['Мур-мур, любимая~', 'Как приятно...', 'Ещё, кошечка!', 'Хе-хе, щекотно!', 'Мррр, моя хорошая~'];
-  const feedPhrases = ['Ням-ням, спасибо, любимая!', 'Как вкусно, кошечка!', 'Спасибо~', 'Ещё печеньку, любимая?', 'Обожаю твои угощения!'];
-
-  function getRandomPhrase(phraseArray) {
-    return phraseArray[Math.floor(Math.random() * phraseArray.length)];
-  }
-
-  function updateFace() {
-    const val = parseInt(blushSlider.value);
-    
-    eyesOpen.style.display = 'none';
-    eyesClosed.style.display = 'none';
-    eyesSpiral.style.display = 'none';
-    eyesHeart.style.display = 'none';
-
-    if (isKissing) {
-      if (kissType === 'lips' && val > 50) {
-        eyesHeart.style.display = 'block';
-      } else {
-        eyesClosed.style.display = 'block';
-      }
-    } else if (pettingHands && pettingHands.classList.contains('active') || food && food.style.display === 'block') {
-      eyesClosed.style.display = 'block';
-    } else {
-      if (val > 65) {
-        eyesSpiral.style.display = 'block';
-      } else {
-        eyesOpen.style.display = 'block';
-      }
-    }
-
-    if (isKissing) {
-      if (kissType === 'lips') {
-        mouth.setAttribute('d', 'M 90 132 Q 100 149 110 132 Q 100 154 90 132'); 
-      } else {
-        mouth.setAttribute('d', 'M 85 132 Q 100 146 115 132'); 
-      }
-    } else if (pettingHands && pettingHands.classList.contains('active')) {
-      mouth.setAttribute('d', 'M 85 132 Q 100 142 115 132');
-    } else if (food && food.style.display === 'block') {
-      mouth.setAttribute('d', 'M 90 132 Q 100 140 110 132'); 
-    } else {
-      if (val > 65) {
-        mouth.setAttribute('d', 'M 85 134 Q 90 129 95 134 T 105 134 T 115 134'); 
-      } else if (val > 30) {
-        mouth.setAttribute('d', 'M 85 134 Q 95 139 100 136 Q 105 132 115 134'); 
-      } else {
-        mouth.setAttribute('d', 'M 88 132 Q 100 137 112 132'); 
-      }
-    }
-
-    if (val > 65) {
-      animeLines.classList.add('active');
-      sweatDrop.classList.add('active');
-    } else {
-      animeLines.classList.remove('active');
-      sweatDrop.classList.remove('active');
-    }
-
-    const lookAway = val > 50 ? (val - 50) / 10 : 0; 
-    pupils.forEach(pupil => {
-      pupil.style.transform = `translateX(${lookAway}px)`;
-    });
-  }
-
-  function updateSkin() {
-    const val = parseInt(blushSlider.value);
-    const opacity = val / 100;
-    
-    blushElements.forEach(el => {
-      el.setAttribute('opacity', opacity);
-      el.setAttribute('fill', val > 70 ? '#ff4d6d' : '#ff8fab');
-    });
-
-    const skinOpacity = val > 20 ? (val - 20) / 100 : 0;
-    skinBlush.setAttribute('opacity', skinOpacity * 0.6);
-    skinBlushNeck.setAttribute('opacity', skinOpacity * 0.5);
-
-    if (val > 30) {
-      if (!bgInterval) {
-        bgInterval = setInterval(spawnBgHeart, 300);
-      }
-    } else {
-      clearInterval(bgInterval);
-      bgInterval = null;
-    }
-  }
-
-  blushSlider.addEventListener('input', () => {
-    updateFace();
-    updateSkin();
-  });
-
-  function animateBlush(targetVal) {
-    clearInterval(blushInterval);
-    let currentVal = parseInt(blushSlider.value);
-    if (currentVal === targetVal) return;
-
-    let step = targetVal > currentVal ? 1 : -1;
-    blushInterval = setInterval(() => {
-      currentVal += step;
-      blushSlider.value = currentVal;
-      updateFace();
-      updateSkin();
-      
-      if (currentVal === targetVal) {
-        clearInterval(blushInterval);
-      }
-    }, 20);
-  }
-
-  function showSpeech(text) {
-    speechBubble.textContent = text;
-    speechBubble.classList.add('show');
-    clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => {
-      speechBubble.classList.remove('show');
-    }, 2000);
-  }
-
-  function reactToKiss(amountOfBlush, type, phraseArray) {
-    isKissing = true;
-    kissType = type;
-    clearTimeout(kissTimer);
-    
-    updateFace();
-    showSpeech(getRandomPhrase(phraseArray));
-
-    let currentVal = parseInt(blushSlider.value);
-    let targetVal = Math.min(currentVal + amountOfBlush, 100);
-    animateBlush(targetVal);
-
-    kissTimer = setTimeout(() => {
-      isKissing = false;
-      kissType = null;
-      updateFace();
-    }, 2000);
-  }
-
-  function spawnHeart() {
-    const heart = document.createElement('div');
-    heart.classList.add('heart');
-    heart.innerHTML = '❤️';
-    heart.style.left = Math.random() * 70 + 15 + '%';
-    heart.style.top = Math.random() * 50 + 30 + '%';
-    heartsContainer.appendChild(heart);
-    setTimeout(() => heart.remove(), 1500);
-  }
-
-  function spawnBgHeart() {
-    const heart = document.createElement('div');
-    heart.classList.add('bg-heart');
-    heart.innerHTML = '💖';
-    heart.style.left = Math.random() * 80 + 10 + '%';
-    heart.style.top = '100%';
-    heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
-    bgHeartsContainer.appendChild(heart);
-    setTimeout(() => heart.remove(), 4000);
-  }
-
-  function triggerShyAnimation() {
-    character.classList.remove('shy');
-    void character.offsetWidth;
-    character.classList.add('shy');
-  }
-
-  function kissCheek() {
-    reactToKiss(15, 'cheek', cheekPhrases);
-    triggerShyAnimation();
-    spawnHeart();
-    setTimeout(spawnHeart, 200);
-  }
-
-  function kissLips() {
-    reactToKiss(25, 'lips', lipsPhrases);
-    triggerShyAnimation();
-    for (let i = 0; i < 5; i++) {
-      setTimeout(spawnHeart, i * 150);
-    }
-  }
-
-  function petHead() {
-    if (pettingHands && pettingHands.classList.contains('active')) return;
-    if (pettingHands) pettingHands.classList.add('active');
-    showSpeech(getRandomPhrase(petPhrases));
-    triggerShyAnimation();
-    spawnHeart();
-    animateBlush(Math.min(parseInt(blushSlider.value) + 10, 100));
-
-    setTimeout(() => {
-      if (pettingHands) pettingHands.classList.remove('active');
-      updateFace();
-    }, 2000);
-  }
-
-  function feed() {
-    if (food && food.style.display === 'block') return;
-    
-    if (food) food.style.display = 'block';
-    showSpeech(getRandomPhrase(feedPhrases));
-    triggerShyAnimation();
-    animateBlush(Math.min(parseInt(blushSlider.value) + 10, 100));
-    
-    setTimeout(() => {
-      if (food) food.style.display = 'none';
-      updateFace();
-    }, 2500);
-  }
-
-  function toggleEars() {
-    const isActive = catEars.classList.toggle('active');
-    if (isActive) {
-      if (catWhiskers) catWhiskers.style.display = 'block';
-      earsBtn.textContent = 'Снять ушки 🐱';
-      showSpeech('Мур~ 🐾');
-    } else {
-      if (catWhiskers) catWhiskers.style.display = 'none';
-      earsBtn.textContent = 'Надеть ушки 🐱';
-      showSpeech('Ушки спрятались...');
-    }
-  }
-
-  function toggleBow() {
-    const bow = document.getElementById('bowTie');
-    if (!bow) return;
-    const isActive = bow.classList.toggle('active');
-    if (isActive) {
-      bowBtn.textContent = 'Снять бантик 🎀';
-      showSpeech('Какой милый бантик! ✨');
-    } else {
-      bowBtn.textContent = 'Надеть бантик 🎀';
-      showSpeech('Без бантика тоже хорошо~');
-    }
-  }
-
-  function toggleCollar() {
-    const collar = document.getElementById('collar');
-    if (!collar) return;
-    const isActive = collar.classList.toggle('active');
-    if (isActive) {
-      collarBtn.textContent = 'Снять ошейник 🔗';
-      showSpeech('Дзынь! 🔔');
-    } else {
-      collarBtn.textContent = 'Надеть ошейник 🔗';
-      showSpeech('Ошейник снят.');
-    }
-  }
-
-  updateFace();
-  updateSkin();
-</script>
+<script src="script.js"></script>
 </body>
 </html>
