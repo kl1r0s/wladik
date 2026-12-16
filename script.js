@@ -38,6 +38,7 @@ const speechBubble = document.getElementById('speechBubble');
 const catEars = document.getElementById('catEars');
 const catWhiskers = document.querySelector('.cat-whiskers');
 const food = document.getElementById('food');
+const petGif = document.getElementById('petGif');
 
 const earsBtn = document.getElementById('earsBtn');
 const bowBtn = document.getElementById('bowBtn');
@@ -50,11 +51,18 @@ let blushInterval = null;
 let isKissing = false;
 let kissType = null;
 let isHugging = false;
+let isPetting = false;
+let patTimer = null;
+
+// --- для авто-угасания смущения ---
+let isAnimatingBlush = false;
+let lastUserInputTime = 0;
 
 const cheekPhrases = ['Любимая! (´｡• ᵕ •｡`)', 'Кошечка~ (˶ᵔ ᵕ ᵔ˶)', 'Моя хорошая... („• ֊ •„)', 'Щекотно~ (≧▽≦)', 'Ах, любимая! (⁄ ⁄•⁄ω⁄•⁄ ⁄)', 'Мур~ (=^･ω･^=)'];
 const lipsPhrases = ['Люблю тебя, кошечка! (♡˙︶˙♡)', 'Моя любимая... (´｡• ω •｡`)', 'Неожиданно, но приятно! (⁄ ⁄>⁄ ▽ ⁄<⁄ ⁄)', 'М-м-м, любимая! (๑˃ᴗ˂)ﻭ', 'Ты самая лучшая! (｡♥‿♥｡)', 'Смущаешь меня, моя хорошая~ (〃▽〃)'];
 const hugPhrases = ['Обнимаю тебя, любимая! (♡˙︶˙♡)', 'Мур-мур, как тепло... (´｡• ᵕ •｡`)', 'Ещё обнимашки! (≧◡≦)', 'Ты моя кошечка~ (˶ᵔ ᵕ ᵔ˶)', 'Так уютно... („• ֊ •„)'];
 const feedPhrases = ['Ням-ням, спасибо, любимая! (๑´ڡ`๑)', 'Как вкусно, кошечка! (≧◡≦)', 'Спасибо~ (´｡• ᵕ •｡`)', 'Ещё печеньку, любимая? (´｡• ω •｡`)', 'Обожаю твои угощения! (♡˙︶˙♡)'];
+const patPhrases = ['Мур~ (´｡• ᵕ •｡`)', 'Ещё погладь, любимая! (˶ᵔ ᵕ ᵔ˶)', 'Так приятно~ (♡˙︶˙♡)', 'Кошечка довольна! (=^･ω･^=)', 'Мур-мур... („• ֊ •„)', 'Обожаю, когда меня гладят~ (≧◡≦)'];
 
 function getRandomPhrase(phraseArray) {
   return phraseArray[Math.floor(Math.random() * phraseArray.length)];
@@ -74,7 +82,7 @@ function updateFace() {
     } else {
       eyesClosed.style.display = 'block';
     }
-  } else if (isHugging || food && food.style.display === 'block') {
+  } else if (isPetting || isHugging || (food && food.style.display === 'block')) {
     eyesClosed.style.display = 'block';
   } else {
     if (val > 65) {
@@ -90,6 +98,8 @@ function updateFace() {
     } else {
       mouth.setAttribute('d', 'M 85 132 Q 100 146 115 132');
     }
+  } else if (isPetting) {
+    mouth.setAttribute('d', 'M 88 132 Q 100 144 112 132');
   } else if (isHugging) {
     mouth.setAttribute('d', 'M 85 132 Q 100 142 115 132');
   } else if (food && food.style.display === 'block') {
@@ -144,13 +154,18 @@ function updateSkin() {
 blushSlider.addEventListener('input', () => {
   updateFace();
   updateSkin();
+  lastUserInputTime = Date.now();
 });
 
 function animateBlush(targetVal) {
   clearInterval(blushInterval);
+  blushInterval = null;
+  isAnimatingBlush = false;
+
   let currentVal = parseInt(blushSlider.value);
   if (currentVal === targetVal) return;
 
+  isAnimatingBlush = true;
   let step = targetVal > currentVal ? 1 : -1;
   blushInterval = setInterval(() => {
     currentVal += step;
@@ -160,9 +175,29 @@ function animateBlush(targetVal) {
 
     if (currentVal === targetVal) {
       clearInterval(blushInterval);
+      blushInterval = null;
+      isAnimatingBlush = false;
     }
   }, 20);
 }
+
+// --- авто-угасание смущения ---
+const BLUSH_DECAY_STEP_MS = 150;
+const BLUSH_DECAY_AMOUNT = 1;
+const BLUSH_INPUT_COOLDOWN_MS = 500;
+
+setInterval(() => {
+  if (isAnimatingBlush || isKissing || isHugging || isPetting) return;
+  if (food && food.style.display === 'block') return;
+  if (Date.now() - lastUserInputTime < BLUSH_INPUT_COOLDOWN_MS) return;
+
+  const val = parseInt(blushSlider.value);
+  if (val <= 0) return;
+
+  blushSlider.value = Math.max(0, val - BLUSH_DECAY_AMOUNT);
+  updateFace();
+  updateSkin();
+}, BLUSH_DECAY_STEP_MS);
 
 function showSpeech(text) {
   speechBubble.textContent = text;
@@ -266,6 +301,28 @@ function feed() {
 
   setTimeout(() => {
     if (food) food.style.display = 'none';
+    updateFace();
+  }, 2500);
+}
+
+function pat() {
+  if (isPetting) return;
+  isPetting = true;
+
+  if (petGif) petGif.classList.add('show');
+  character.classList.add('pat');
+
+  showSpeech(getRandomPhrase(patPhrases));
+  spawnHeart();
+  setTimeout(spawnHeart, 250);
+  animateBlush(Math.min(parseInt(blushSlider.value) + 12, 100));
+  updateFace();
+
+  clearTimeout(patTimer);
+  patTimer = setTimeout(() => {
+    isPetting = false;
+    if (petGif) petGif.classList.remove('show');
+    character.classList.remove('pat');
     updateFace();
   }, 2500);
 }
