@@ -4,17 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Милый персонаж</title>
-  <!-- Подключаем мягкий округлый шрифт Rubik -->
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
 <!-- АТМОСФЕРА: ЛЕПЕСТКИ САКУРЫ -->
 <div class="sakura-container" id="sakuraContainer"></div>
 
-<!-- ПОДПИСЬ ВЕРСИИ -->
-<div class="version-badge">VERSION: 1.1</div>
+<!-- ПОДПИСЬ ВЕРСИИ И КНОПКА СТАТИСТИКИ (ПК) -->
+<div class="version-badge">v2.0 beta</div>
+<button class="pc-stats-trigger" id="statsBtnPc" onclick="openStats()">
+  📊 Статистика
+</button>
 
 <!-- ЗАСТАВКА -->
 <div class="splash-screen" id="splashScreen">
@@ -214,9 +216,70 @@
       Уровень смущения:
       <input type="range" id="blushSlider" min="0" max="100" value="0">
     </label>
+
+    <button class="mobile-stats-trigger" id="statsBtnMobile" onclick="openStats()">
+      📊 Статистика
+    </button>
   </div>
 </div>
 
-<script src="script.js?v=4"></script>
+<!-- ПАНЕЛЬ СТАТИСТИКИ -->
+<div class="stats-overlay" id="statsOverlay" onclick="if(event.target===this) closeStats()">
+  <div class="stats-panel" id="statsPanel">
+    <div class="stats-header">
+      <span>📊 Статистика</span>
+      <button class="stats-close" onclick="closeStats()">✕</button>
+    </div>
+
+    <div class="stats-list" id="statsList">
+      <!-- Сводка -->
+      <div class="stat-bubble stat-summary" data-id="likes">❤️ Лайков: <b id="statLikes">0</b></div>
+      <div class="stat-bubble stat-summary" data-id="visits">👀 Заходов: <b id="statVisits">0</b></div>
+      <div class="stat-bubble stat-summary" data-id="total">👆 Всего тапов: <b id="statTotal">0</b></div>
+
+      <!-- Действия по порядку сайта -->
+      <div class="stat-bubble" data-id="kissCheek">😘 Поцелуй в щёку: <b id="statKissCheek">0</b></div>
+      <div class="stat-bubble" data-id="kissLips">💋 Поцелуй в губы: <b id="statKissLips">0</b></div>
+      <div class="stat-bubble" data-id="hug">🤗 Обнять: <b id="statHug">0</b></div>
+      <div class="stat-bubble" data-id="feed">🍪 Покормить: <b id="statFeed">0</b></div>
+      <div class="stat-bubble" data-id="pat">🖐️ Погладить: <b id="statPat">0</b></div>
+      <div class="stat-bubble" data-id="toggleEars">🐱 Ушки: <b id="statEars">0</b></div>
+      <div class="stat-bubble" data-id="toggleBow">🎀 Бантик: <b id="statBow">0</b></div>
+      <div class="stat-bubble" data-id="toggleCollar">🔔 Ошейник: <b id="statCollar">0</b></div>
+    </div>
+
+    <!-- НИЖНЯЯ ПАНЕЛЬ ЛАЙКОВ И КОММЕНТАРИЕВ -->
+    <div class="stats-bottom-bar">
+      <button class="stats-bar-btn like-btn" id="likeBtn" onclick="likeApp()">
+        <span class="like-icon">❤️</span>
+        <span id="likeBtnCount">0</span>
+      </button>
+      <button class="stats-bar-btn comment-btn" onclick="toggleComments()">
+        <span>💬</span> Комментарии
+      </button>
+    </div>
+
+    <!-- ВЫДВИЖНАЯ ПАНЕЛЬ КОММЕНТАРИЕВ (КАК В ТИКТОКЕ) -->
+    <div class="comments-drawer" id="commentsDrawer">
+      <div class="comments-header">
+        <span>💬 Комментарии</span>
+        <button class="comments-close" onclick="toggleComments(false)">✕</button>
+      </div>
+      <div class="comments-list" id="commentsList">
+        <div class="comments-empty">Пока нет комментариев...</div>
+      </div>
+      <div class="comments-input-row">
+        <input type="text" id="commentInput" placeholder="Написать комментарий..." maxlength="200">
+        <button onclick="sendComment()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+<script src="script.js?v=7"></script>
 </body>
 </html>
